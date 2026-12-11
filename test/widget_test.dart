@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:habits_tracker/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows demo habits and adds a new one', (tester) async {
+    await tester.pumpWidget(const HabitsApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('My Habits'), findsOneWidget);
+    expect(find.text('Workout'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text('New habit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Stretch');
+    await tester.pump();
+    await tester.tap(find.text('Add habit'));
+    await tester.pumpAndSettle();
+
+    // The new habit may be below the fold.
+    await tester.scrollUntilVisible(find.text('Stretch'), 200);
+    expect(find.text('Stretch'), findsOneWidget);
+  });
+
+  testWidgets('toggling today updates the progress header', (tester) async {
+    await tester.pumpWidget(const HabitsApp());
+
+    // Demo data: water + workout are done today.
+    expect(find.text('2 of 4 completed'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Mark done').first);
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('3 of 4 completed'), findsOneWidget);
   });
 }
