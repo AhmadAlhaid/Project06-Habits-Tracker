@@ -8,6 +8,7 @@ class AppCard extends StatelessWidget {
     this.color,
     this.padding = const EdgeInsets.all(16),
     this.radius = defaultRadius,
+    this.onTap,
   });
 
   /// Corner radius shared by cards and anything drawn behind them.
@@ -20,16 +21,25 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double radius;
 
+  /// Makes the whole card tappable, with an ink ripple.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
+      clipBehavior: onTap == null ? Clip.none : Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: Padding(padding: padding, child: child),
+      child: onTap == null
+          ? Padding(padding: padding, child: child)
+          : InkWell(
+              onTap: onTap,
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }
